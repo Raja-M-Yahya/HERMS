@@ -1,0 +1,62 @@
+classDiagram
+    direction TB
+    class HospitalApp {
+        -window sf::RenderWindow
+        -font sf::Font
+        -department EmergencyDepartment
+        -status StatusBar
+        -screens[5] Screen*
+        -navButtons[5] Button
+        +run()
+        -handleEvents()
+        -drawFrame()
+    }
+    class StatusBar {
+        -message string
+        -type int
+        +showMessage(text, type)
+        +showError(e)
+    }
+    class Screen {
+        <<abstract>>
+        #department EmergencyDepartment&
+        #status StatusBar&
+        +getTitle()* string
+        +handleEvent(event, mouse)*
+        +update(mouse)*
+        +draw(window)*
+    }
+    class DashboardScreen
+    class PatientScreen
+    class ResourceScreen
+    class DoctorScreen
+    class BillingScreen
+    class Button {
+        -box sf::RectangleShape
+        -label sf::Text
+        +isClicked(event, mouse) bool
+        +draw(window)
+    }
+    class TextBox {
+        -cursorClock$ sf::Clock
+        -value string
+        -focused bool
+        +handleEvent(event, mouse)
+        +getValue() string
+    }
+    HospitalApp "1" *-- "1" EmergencyDepartment
+    HospitalApp "1" *-- "1" StatusBar
+    HospitalApp "1" *-- "5" Screen
+    Screen <|-- DashboardScreen
+    Screen <|-- PatientScreen
+    Screen <|-- ResourceScreen
+    Screen <|-- DoctorScreen
+    Screen <|-- BillingScreen
+    PatientScreen *-- Button
+    PatientScreen *-- TextBox
+    ResourceScreen *-- Button
+    ResourceScreen *-- TextBox
+    DoctorScreen *-- Button
+    DoctorScreen *-- TextBox
+    BillingScreen *-- Button
+    BillingScreen *-- TextBox

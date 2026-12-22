@@ -1,0 +1,82 @@
+classDiagram
+    direction TB
+    class ConsoleApp {
+        -department EmergencyDepartment
+        +ConsoleApp()
+        +run()
+    }
+    class HospitalException {
+        -errorCode int
+        -errorMessage string
+        +HospitalException(code, message)
+        +getCode() int
+        +getMessage() string
+    }
+    class EmergencyDepartment {
+        -patients[50] Patient
+        -resources[20] Resource*
+        -patientTotal int
+        -resourceTotal int
+        +EmergencyDepartment()
+        +~EmergencyDepartment()
+        +registerPatient(alias, priority) int
+        +addResource(r Resource*)
+        +assign(resourceId, patientId)
+        +release(resourceId)
+        +nextWaiting() int
+        +showStatus(out ostream&)
+        +saveSnapshot(fileName)
+    }
+    class Patient {
+        -patientCount$ int
+        -id int
+        -alias string
+        -priority int
+        +Patient()
+        +Patient(alias, priority)
+        +getId() int
+        +getAlias() string
+        +getPriority() int
+        +setAlias(a)
+        +setPriority(p)
+        +getPatientCount()$ int
+        +operator>(other) bool
+        +operator<<(out, p) friend
+    }
+    class Resource {
+        <<abstract>>
+        #id int
+        #occupantId int
+        +Resource(id)
+        +getId() int
+        +getOccupantId() int
+        +isFree() bool
+        +assignTo(patientId)
+        +release()
+        +getType()* string
+        +display(out) virtual
+        +operator<<(out, r) friend
+    }
+    class Bed {
+        -ward string
+        +Bed(id, ward)
+        +getWard() string
+        +setWard(w)
+        +getType() string
+        +display(out)
+    }
+    class Equipment {
+        -equipmentName string
+        +Equipment(id, name)
+        +getEquipmentName() string
+        +setEquipmentName(n)
+        +getType() string
+        +display(out)
+    }
+    ConsoleApp "1" *-- "1" EmergencyDepartment : has
+    EmergencyDepartment "1" *-- "0..50" Patient : array of objects
+    EmergencyDepartment "1" *-- "0..20" Resource : array of base pointers
+    Resource "0..*" -- "0..1" Patient : occupantId
+    Resource <|-- Bed
+    Resource <|-- Equipment
+    ConsoleApp ..> HospitalException : catches

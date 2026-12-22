@@ -1,0 +1,125 @@
+classDiagram
+    direction TB
+    class EmergencyDepartment {
+        -patients[100] Patient
+        -doctors[20] Doctor
+        -resources[40] Resource*
+        -appointments[200] Appointment
+        +registerPatient(name, priority) int
+        +dischargePatient(patientId)
+        +addDoctor(name, specialty, fee) int
+        +addResource(r Resource*)
+        +assign(resourceId, patientId)
+        +release(resourceId)
+        +bookAppointment(patientId, doctorId, slot) int
+        +completeAppointment(id)
+        +cancelAppointment(id)
+        +payBill(patientId)
+        +nextWaiting() int
+        +saveData(file)
+        +loadData(file)
+        +saveBill(patientId, file)
+    }
+    class HospitalException {
+        -errorCode int
+        -errorMessage string
+        +getCode() int
+        +getMessage() string
+    }
+    class Validator {
+        +checkText(text, max, field)$
+        +toNumber(text, field)$ int
+        +trim(text)$ string
+    }
+    class Person {
+        <<abstract>>
+        #id int
+        #name string
+        +getId() int
+        +getName() string
+        +setName(n)
+        +getRole()* string
+        +getDetails()* string
+    }
+    class Patient {
+        -patientCount$ int
+        -priority int
+        -discharged bool
+        -bill Bill
+        +getPriorityName() string
+        +discharge()
+        +addCharge(description, amount)
+        +payBill()
+        +operator>(other) bool
+    }
+    class Doctor {
+        -doctorCount$ int
+        -specialty string
+        -fee int
+        +getSpecialty() string
+        +getFee() int
+    }
+    class Bill {
+        -items[30] BillItem
+        -itemTotal int
+        -paid bool
+        +getTotal() int
+        +markPaid()
+        +operator+=(item) Bill&
+    }
+    class BillItem {
+        -description string
+        -amount int
+    }
+    class Resource {
+        <<abstract>>
+        #id int
+        #occupantId int
+        +assignTo(patientId)
+        +release()
+        +isFree() bool
+        +getType()* string
+        +getDetails()* string
+        +getCharge()* int
+        +display(out)
+    }
+    class Bed {
+        -ward string
+        +isICU() bool
+        +getCharge() int
+    }
+    class Equipment {
+        -equipmentName string
+        -usageFee int
+        +getCharge() int
+    }
+    class Appointment {
+        -appointmentCount$ int
+        -id int
+        -patientId int
+        -doctorId int
+        -slot TimeSlot
+        -status int
+        +complete()
+        +cancel()
+    }
+    class TimeSlot {
+        -hour int
+        -minute int
+        +toString() string
+        +operator==(other) bool
+        +operator<(other) bool
+    }
+    EmergencyDepartment "1" *-- "0..100" Patient
+    EmergencyDepartment "1" *-- "0..20" Doctor
+    EmergencyDepartment "1" *-- "0..40" Resource
+    EmergencyDepartment "1" *-- "0..200" Appointment
+    Person <|-- Patient
+    Person <|-- Doctor
+    Resource <|-- Bed
+    Resource <|-- Equipment
+    Patient "1" *-- "1" Bill
+    Bill "1" *-- "0..30" BillItem
+    Appointment "1" *-- "1" TimeSlot
+    EmergencyDepartment ..> HospitalException : throws
+    EmergencyDepartment ..> Validator : uses
